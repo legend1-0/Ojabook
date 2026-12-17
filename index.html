@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="yo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f5132" />
+  <title>OjaBook</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root { --green:#0f5132; --gold:#f2b705; --bg:#f6f3ea; --ink:#1d1d1b; --muted:#6b6b63; --red:#b42318; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--green); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { margin:0; font-size:22px; letter-spacing:.5px; }
+    .lang { display:flex; background:rgba(255,255,255,.15); border-radius:999px; padding:3px; }
+    .lang button { border:0; background:transparent; color:#fff; padding:8px 14px; border-radius:999px; font-weight:600; font-size:14px; }
+    .lang button.on { background:var(--gold); color:var(--ink); }
+    main { max-width:520px; margin:0 auto; padding:20px; }
+    .status { font-size:13px; color:var(--muted); min-height:18px; text-align:center; }
+    .mic-wrap { display:flex; flex-direction:column; align-items:center; gap:10px; margin:18px 0 22px; }
+    #mic { width:132px; height:132px; border-radius:50%; border:0; background:var(--green); color:#fff; font-size:44px;
+           box-shadow:0 8px 24px rgba(15,81,50,.35); touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; }
+    #mic:active { transform:scale(.97); }
+    #mic.rec { background:var(--red); animation:pulse 1.2s infinite; }
+    #mic:disabled { opacity:.5; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(180,35,24,.5)} 70%{box-shadow:0 0 0 22px rgba(180,35,24,0)} 100%{box-shadow:0 0 0 0 rgba(180,35,24,0)} }
+    .hint { font-size:14px; color:var(--muted); }
+    .card { background:#fff; border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+    .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:0 0 8px; }
+    textarea { width:100%; min-height:64px; border:1px solid #ddd8c8; border-radius:10px; padding:10px; font:inherit; font-size:16px; resize:vertical; }
+    .row { display:flex; gap:8px; margin-top:10px; }
+    .btn { flex:1; border:0; border-radius:10px; padding:12px; font-weight:700; font-size:15px; }
+    .btn.primary { background:var(--green); color:#fff; }
+    .btn:disabled { opacity:.4; }
+    .btn.ghost { background:#ece7d8; color:var(--ink); }
+    #readback { font-size:19px; line-height:1.4; font-weight:600; color:var(--green); }
+    .say { display:flex; gap:12px; align-items:flex-start; }
+    .say #readback { flex:1; }
+    #speak { flex:none; width:48px; height:48px; border-radius:50%; border:0; background:var(--gold); font-size:22px;
+             touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    #speak.busy { animation:pulse 1.2s infinite; }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:10px; font-size:14px; }
+    .fields span { color:var(--muted); }
+    .ledger-item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid #f0ece0; font-size:15px; }
+    .ledger-item:first-child { border-top:0; }
+    .owe { color:var(--red); font-weight:600; white-space:nowrap; }
+    .paid { white-space:nowrap; }
+    .paid { color:var(--green); font-weight:600; }
+    .hidden { display:none; }
+    .bar { height:6px; background:#ece7d8; border-radius:999px; overflow:hidden; margin-top:6px; }
+    .bar i { display:block; height:100%; width:0; background:var(--gold); transition:width .2s; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OjaBook</h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-lang="yo" class="on">Yorùbá</button>
+      <button data-lang="pcm">Pidgin</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="status" id="status">Ń múra sílẹ̀…</div>
+    <div class="bar hidden" id="bar"><i></i></div>
+
+    <div class="mic-wrap">
+      <button id="mic" aria-label="Hold to talk" disabled>🎙️</button>
+      <div class="hint" id="hint">Tẹ̀ mọ́lẹ̀, kí o sọ̀rọ̀</div>
+    </div>
+
+    <div class="card" id="heardCard">
+      <h2 id="heardLabel">Ohun tí mo gbọ́</h2>
+      <textarea id="heard" placeholder="Mo ta 3 basket tomato fún Mama Bisi, ó san 15k…"></textarea>
+      <div class="row"><button class="btn ghost" id="reparse">Ṣàtúnṣe</button></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <h2 id="resultLabel">OjaBook sọ pé</h2>
+      <div class="say">
+        <div id="readback"></div>
+        <button id="speak" aria-label="Gbọ́ / Hear am">🔊</button>
+      </div>
+      <div class="fields" id="fields"></div>
+      <div class="row">
+        <button class="btn ghost" id="cancel">Rárá</button>
+        <button class="btn primary" id="save">Bẹ́ẹ̀ ni, fi pamọ́</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="ledgerLabel">Ìwé ọjà lónìí</h2>
+      <div id="ledger"></div>
+    </div>
+  </main>
+
+  <script src="parser.js"></script>
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "OjaBook",
+  "short_name": "OjaBook",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f3ea",
+  "theme_color": "#0f5132",
+  "lang": "yo",
+  "icons": []
+}

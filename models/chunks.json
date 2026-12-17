@@ -1,0 +1,29 @@
+{
+ "models/ojabook-whisper-small-yo/onnx/encoder_model_fp16.onnx": {
+  "parts": [
+   "models/ojabook-whisper-small-yo/onnx/encoder_model_fp16.onnx.part00",
+   "models/ojabook-whisper-small-yo/onnx/encoder_model_fp16.onnx.part01",
+   "models/ojabook-whisper-small-yo/onnx/encoder_model_fp16.onnx.part02",
+   "models/ojabook-whisper-small-yo/onnx/encoder_model_fp16.onnx.part03"
+  ],
+  "size": 176538825
+ },
+ "models/ojabook-whisper-small-yo/onnx/decoder_model_merged_quantized.onnx": {
+  "parts": [
+   "models/ojabook-whisper-small-yo/onnx/decoder_model_merged_quantized.onnx.part00",
+   "models/ojabook-whisper-small-yo/onnx/decoder_model_merged_quantized.onnx.part01",
+   "models/ojabook-whisper-small-yo/onnx/decoder_model_merged_quantized.onnx.part02",
+   "models/ojabook-whisper-small-yo/onnx/decoder_model_merged_quantized.onnx.part03",
+   "models/ojabook-whisper-small-yo/onnx/decoder_model_merged_quantized.onnx.part04"
+  ],
+  "size": 195221042
+ },
+ "models/mms-tts-yor/onnx/model.onnx": {
+  "parts": [
+   "models/mms-tts-yor/onnx/model.onnx.part00",
+   "models/mms-tts-yor/onnx/model.onnx.part01",
+   "models/mms-tts-yor/onnx/model.onnx.part02"
+  ],
+  "size": 114262646
+ }
+}
