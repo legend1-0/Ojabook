@@ -42,3 +42,11 @@ Speed on a 4-core test machine, CPU only: ~9–11 s per entry. **Next:** record 
 
 ## Rebuild the speech model
 `tools/convert_model.sh` (needs Python 3.13+, ~5 GB disk, downloads from huggingface.co).
+
+## Publish (GitHub Pages)
+```
+git lfs pull
+python3 tools/build_pages.py      # builds dist/, splits model files into <50 MB pieces
+```
+Then push `dist/` to the `gh-pages` branch. Pages can't serve LFS files or send COOP/COEP headers,
+so `sw.js` joins the model pieces back together and adds the headers itself (first visit reloads once).

@@ -41,9 +41,9 @@ document.querySelectorAll(".lang button").forEach((b) =>
 const status = (t) => ($("status").textContent = t);
 
 // ---------- Speech worker ----------
-const worker = new Worker("asr-worker.js" + location.search, { type: "module" }); // passes ?gpu=1 through
+let worker = null;
 let modelReady = false, modelFailed = false;
-worker.onmessage = ({ data }) => {
+const onWorkerMessage = ({ data }) => {
   if (data.type === "progress") {
     $("bar").classList.remove("hidden");
     $("bar").firstElementChild.style.width = data.pct + "%";
@@ -65,7 +65,32 @@ worker.onmessage = ({ data }) => {
     $("mic").disabled = !modelReady;
   }
 };
-worker.postMessage({ type: "load" });
+
+// The service worker must control the page before the model loads: it puts the model's
+// pieces back together, keeps everything offline, and adds the headers that let the
+// model use every CPU core. On the very first visit that means one automatic reload.
+async function ensureServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+  } catch (e) { console.warn("service worker failed:", e); return; }
+  if (!navigator.serviceWorker.controller || !self.crossOriginIsolated) {
+    if (!sessionStorage.getItem("oja.reloaded")) {
+      sessionStorage.setItem("oja.reloaded", "1");
+      location.reload();
+      return new Promise(() => {}); // stop here; the page is reloading
+    }
+  }
+}
+
+async function startSpeech() {
+  await ensureServiceWorker();
+  worker = new Worker("asr-worker.js" + location.search, { type: "module" }); // passes ?gpu=1 through
+  worker.onmessage = onWorkerMessage;
+  worker.postMessage({ type: "load" });
+}
+startSpeech();
 
 // ---------- Recording (hold to talk) ----------
 let recorder, chunks = [], stream;
@@ -175,6 +200,5 @@ function renderLedger() {
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---------- Offline app shell ----------
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 
 applyLang();

@@ -11,6 +11,7 @@ const DTYPE = { encoder_model: "fp16", decoder_model_merged: "q8" };
 env.allowLocalModels = true;
 env.allowRemoteModels = false;                                          // never call out to the internet
 env.localModelPath = new URL("./models/", self.location.href).href;
+env.useBrowserCache = false; // the service worker already keeps the model offline; avoid storing it twice
 env.backends.onnx.wasm.wasmPaths = new URL("./vendor/", self.location.href).href; // no CDN
 
 let asr = null;
