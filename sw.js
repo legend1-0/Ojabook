@@ -5,10 +5,10 @@
 //    whole file; this streams the pieces back as one, and caches each piece for offline use.
 // 3. Adds the two headers (COOP/COEP) browsers need before the model may use every CPU core.
 //    Hosts like GitHub Pages can't send them, so they are added here.
-const CACHE = "ojabook-v4";
+const CACHE = "ojabook-v6";
 const MODEL_CACHE = "ojabook-model-v2";
 const FILES = [
-  "./", "index.html", "app.js", "parser.js", "templates.js", "asr-worker.js", "manifest.json",
+  "./", "index.html", "app.js", "parser.js", "templates.js", "asr-worker.js", "tts-worker.js", "manifest.json",
   "vendor/transformers.min.js", "vendor/ort-wasm-simd-threaded.jsep.mjs", "vendor/ort-wasm-simd-threaded.jsep.wasm",
 ];
 const scoped = (p) => new URL(p, self.registration.scope).href;

@@ -7,7 +7,7 @@ Usage:  python3 tools/build_pages.py        (run from the repo root, with LFS fi
 import json, os, shutil
 
 CHUNK = 45 * 1024 * 1024
-APP = ["index.html", "app.js", "parser.js", "templates.js", "asr-worker.js", "sw.js", "manifest.json", "README.md"]
+APP = ["index.html", "app.js", "parser.js", "templates.js", "asr-worker.js", "tts-worker.js", "sw.js", "manifest.json", "README.md"]
 OUT = "dist"
 
 shutil.rmtree(OUT, ignore_errors=True)

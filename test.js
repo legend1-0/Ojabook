@@ -22,3 +22,11 @@ for (const s of samples) {
 console.log("\nREMINDER (yo): ", T.yo.reminder("Mama Bisi", 5000));
 console.log("REMINDER (pcm):", T.pcm.reminder("Mama Bisi", 5000));
 console.log("SUMMARY (yo):  ", T.yo.summary(142000, 3, 27500));
+
+// The browser loads parser.js and templates.js into one shared scope: a name declared in both breaks the app.
+{
+  const vm = require("vm"), fs = require("fs"), ctx = { self: {} };
+  vm.createContext(ctx);
+  for (const f of ["parser.js", "templates.js"]) vm.runInContext(fs.readFileSync(__dirname + "/" + f, "utf8"), ctx, { filename: f });
+  console.log("\nBROWSER SCOPE CHECK: parser.js + templates.js load together ✅");
+}

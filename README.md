@@ -29,6 +29,16 @@ Based on [KalineZephyr/whisper-small-yoruba-finetuned](https://huggingface.co/Ka
 (Apache-2.0), itself a fine-tune of OpenAI Whisper small (MIT). Converted to ONNX for the browser; the decoder was
 patched to work out `cache_position` itself, and checked to give identical transcripts to the original on 12 test clips.
 
+## Voice read-back (🔊)
+Tap 🔊 and OjaBook says the entry back. Yoruba uses an offline Yoruba voice
+([Meta MMS-TTS Yoruba](https://huggingface.co/facebook/mms-tts-yor), ONNX copy from `Xenova/mms-tts-yor`, 114 MB,
+downloaded the first time 🔊 is tapped, ~2 s per line). Amounts are spoken as Yoruba words
+(₦7,500 → *ẹgbẹ̀rún méje àti ẹ̀ẹ́dẹ́gbẹ̀ta náírà*); amounts the speller doesn't cover are read in English.
+Pidgin uses the phone's built-in voice.
+
+> ⚠️ **Licence:** the Yoruba voice is **CC-BY-NC 4.0 — non-commercial only**. Fine for the hackathon demo;
+> it must be replaced before OjaBook is used commercially.
+
 ## How good is it (so far)
 Tested on synthetic speech (Meta MMS Yoruba voice reading market sentences), not real traders yet:
 

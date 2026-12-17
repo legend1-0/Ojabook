@@ -32,6 +32,8 @@ const YO_NUM = {
   ogorun: 100, ogorunun: 100,
 };
 const YO_MULT = { egberun: 1000, egbaa: 2000 };
+// Round hundreds: ẹ̀ẹ́dẹ́gbẹ̀ta = 500 etc. (ọgọ́rùn-ún = 100 is in YO_NUM)
+const YO_HUNDREDS = { igba: 200, oodunrun: 300, irinwo: 400, eedegbeta: 500, egbeta: 600, eedegberin: 700, egberin: 800, eedegberun: 900 };
 
 const EN_NUM = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8,
@@ -41,6 +43,14 @@ const EN_NUM = {
   eighty: 80, ninety: 90,
 };
 const EN_MULT = { hundred: 100, thousand: 1000, k: 1000 };
+
+// A Yoruba amount under 1000 after "àti": a round hundred, or a count.
+function readYoUnder1000(tokens, i) {
+  const t = tokens[i];
+  if (YO_HUNDREDS[t]) return { value: YO_HUNDREDS[t], next: i + 1 };
+  if (YO_NUM[t] && YO_NUM[t] < 1000) return { value: YO_NUM[t], next: i + 1 };
+  return null;
+}
 
 // Reads one number starting at token i. Returns { value, next } or null.
 function readNumber(tokens, i) {
@@ -58,8 +68,17 @@ function readNumber(tokens, i) {
   // Yoruba money: "egberun meedogun" = 1000 x 15, "egberun kan" = 1000
   if (YO_MULT[t]) {
     const n = YO_NUM[tokens[i + 1]];
-    if (n) return { value: YO_MULT[t] * n, next: i + 2 };
-    return { value: YO_MULT[t], next: i + 1 };
+    let value = YO_MULT[t] * (n || 1), next = i + (n ? 2 : 1);
+    // "ẹgbẹ̀rún méje àti ẹ̀ẹ́dẹ́gbẹ̀ta" = 7,500
+    if (["ati", "le"].includes(tokens[next])) {
+      const extra = readYoUnder1000(tokens, next + 1);
+      if (extra) { value += extra.value; next = extra.next; }
+    }
+    return { value, next };
+  }
+  if (YO_HUNDREDS[t]) {
+    const extra = ["ati", "le"].includes(tokens[i + 1]) ? readYoUnder1000(tokens, i + 2) : null;
+    return extra && extra.value < 100 ? { value: YO_HUNDREDS[t] + extra.value, next: extra.next } : { value: YO_HUNDREDS[t], next: i + 1 };
   }
   // A bare Yoruba count ("mẹ́ta") is a quantity unless it sits where money goes (see parseEntry).
   if (YO_NUM[t]) return { value: YO_NUM[t], next: i + 1, yoCount: true };
@@ -99,7 +118,7 @@ const has = (s, words) => words.some((w) => new RegExp(`(^| )${w}( |$)`).test(s)
 // Speech models split, join and misspell Yoruba words ("ẹ̀bẹ̀rún", "márùn ún", "mórá").
 // Fix the words that matter for money: numbers, ẹgbẹ̀rún, titles.
 // Money words first: on a tie ("eborun" is as close to ẹgbẹ̀rún as to ọgọ́rùn-ún), ẹgbẹ̀rún wins.
-const VOCAB = new Set([...Object.keys(YO_MULT), ...Object.keys(YO_NUM), "mama", "baba", "iya"]);
+const VOCAB = new Set([...Object.keys(YO_MULT), ...Object.keys(YO_NUM), ...Object.keys(YO_HUNDREDS), "mama", "baba", "iya"]);
 const GLUED = { mota: "mo ta", muta: "mo ta", mora: "mo ra", mura: "mo ra", motan: "mo ta", osan: "o san", oti: "o ti" };
 
 function editDistance(a, b) {

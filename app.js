@@ -167,6 +167,46 @@ function showResult(entry) {
   $("save").disabled = !entry.type || (entry.paid == null && entry.owed == null);
 }
 
+// ---------- Speaking the read-back ----------
+// Yoruba: OjaBook's own offline Yoruba voice (38 MB, downloaded the first time 🔊 is tapped).
+// Pidgin: the phone's built-in voice (there is no Pidgin voice model yet).
+let ttsWorker = null, speakId = 0, audioCtx = null;
+const say = { yo: { loading: "Ń gba ohùn sílẹ̀ (ẹ̀ẹ̀kan ṣoṣo)…", fail: "Ohùn kò ṣiṣẹ́." },
+              pcm: { loading: "Voice dey download (one time)…", fail: "Voice no work." } };
+
+function speak(text) {
+  const btn = $("speak");
+  if (lang === "pcm") {
+    if (!("speechSynthesis" in self)) return status(say.pcm.fail);
+    speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(spokenPcm(text));
+    utt.lang = "en-NG"; utt.rate = 0.95;
+    btn.classList.add("busy"); utt.onend = utt.onerror = () => btn.classList.remove("busy");
+    return speechSynthesis.speak(utt);
+  }
+  if (!ttsWorker) {
+    ttsWorker = new Worker("tts-worker.js", { type: "module" });
+    ttsWorker.onmessage = ({ data }) => {
+      if (data.type === "progress") return status(`${say.yo.loading} ${data.pct}%`);
+      if (data.id !== speakId) return; // an older request: ignore
+      btn.classList.remove("busy");
+      if (data.type === "error") { console.error(data.message); return status(say.yo.fail); }
+      console.log("voice took", data.ms, "ms");
+      status(u().ready);
+      audioCtx = audioCtx || new AudioContext();
+      const buf = audioCtx.createBuffer(1, data.audio.length, data.rate);
+      buf.copyToChannel(data.audio, 0);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf; src.connect(audioCtx.destination); src.start();
+    };
+  }
+  audioCtx = audioCtx || new AudioContext(); // create inside the tap so phones allow sound
+  audioCtx.resume();
+  btn.classList.add("busy");
+  ttsWorker.postMessage({ id: ++speakId, text: spokenYo(text) });
+}
+$("speak").addEventListener("click", () => speak($("readback").textContent));
+
 $("cancel").addEventListener("click", () => { pending = null; $("resultCard").classList.add("hidden"); });
 $("save").addEventListener("click", () => {
   if (!pending?.type || (pending.paid == null && pending.owed == null)) return;

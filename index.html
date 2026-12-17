@@ -34,6 +34,11 @@
     .btn:disabled { opacity:.4; }
     .btn.ghost { background:#ece7d8; color:var(--ink); }
     #readback { font-size:19px; line-height:1.4; font-weight:600; color:var(--green); }
+    .say { display:flex; gap:12px; align-items:flex-start; }
+    .say #readback { flex:1; }
+    #speak { flex:none; width:48px; height:48px; border-radius:50%; border:0; background:var(--gold); font-size:22px;
+             touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    #speak.busy { animation:pulse 1.2s infinite; }
     .fields { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; margin-top:10px; font-size:14px; }
     .fields span { color:var(--muted); }
     .ledger-item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-top:1px solid #f0ece0; font-size:15px; }
@@ -72,7 +77,10 @@
 
     <div class="card hidden" id="resultCard">
       <h2 id="resultLabel">OjaBook sọ pé</h2>
-      <div id="readback"></div>
+      <div class="say">
+        <div id="readback"></div>
+        <button id="speak" aria-label="Gbọ́ / Hear am">🔊</button>
+      </div>
       <div class="fields" id="fields"></div>
       <div class="row">
         <button class="btn ghost" id="cancel">Rárá</button>
