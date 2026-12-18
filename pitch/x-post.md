@@ -1,16 +1,31 @@
-# OjaBook: X post (attach ojabook-demo.mp4)
+# OjaBook: X submission post for #zurahack
 
-## Single post (fits 280 characters)
+## How to post
+1. Make a new post on X and paste the main post below.
+2. Attach `ojabook-demo.mp4` as the video.
+3. Post it, then reply to your own post with the reply below.
+4. Copy the link to the main post (Share → Copy link) and paste it into your Zura workspace.
+5. Keep the post and the GitHub repo public until winners are announced.
 
-Market traders keep the book in their heads. No record means no loan.
+## Main post (attach the video)
 
-So I built OjaBook for #ZuraHackathon: say the sale in Yoruba or Pidgin, and your phone writes it down and reads it back.
+Market traders keep their books in their heads. No record, no loan.
 
-All on the phone. It works in airplane mode.
+So I built OjaBook for #zurahack @zura_hack 🎙️
 
-🎥👇 legend1-0.github.io/Ojabook
+Say a sale in Yoruba or Pidgin. Your phone writes it, reads it back and saves it.
 
-## Thread version
+No internet. Works in airplane mode ✈️
+
+Try it: legend1-0.github.io/Ojabook
+
+## Reply to your own post
+
+Code (open source): github.com/legend1-0/Ojabook
+
+Under the hood: a Yoruba Whisper speech model, a parser for Yoruba numbers and Pidgin, and a Yoruba voice, all running on the phone.
+
+## Optional longer thread
 
 1/
 Most market traders keep their book in their heads. No record means no loan, and small debts slip away.
